@@ -33,6 +33,7 @@ urlpatterns = [
     path("archival/", include('documents.urls')),
     path("orsamentu/", include('budget.urls')),
     path("courses/",include("courses.urls")),
+    path('finance/', include('finance.urls')),
 
 ]
 

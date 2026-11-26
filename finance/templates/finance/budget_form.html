@@ -1,0 +1,172 @@
+
+{% extends 'main/base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+            <h4>{{ title }}</h4>
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="card-body">
+
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    Please correct the following errors:
+                    {{ form.errors }}
+                </div>
+                {% endif %}
+
+                <!-- BUDGET NAME -->
+                <div class="form-group mb-3">
+                    <label>Budget Name</label>
+                    {{ form.name }}
+                </div>
+
+                <!-- BUDGET TYPE -->
+                <div class="form-group mb-3">
+                    <label>Budget Type</label>
+                    {{ form.budget_type }}
+                </div>
+
+                <!-- COURSE SELECTION -->
+                <div class="form-group mb-3" id="course_field">
+
+                    <label>Select Course</label>
+
+                    {{ form.course }}
+
+                    <small class="text-muted">
+                        Select the course associated with this budget.
+                    </small>
+
+                </div>
+
+                <!-- COURSE FINANCIAL INFORMATION -->
+                <div class="alert alert-success" id="course_info"
+                     style="display:none;">
+
+                    <h5>Selected Course Financial Information</h5>
+
+                    <hr>
+
+                    <p>
+                        Expected Course Fees:
+                        <strong id="expected_income">$0.00</strong>
+                    </p>
+
+                    <p>
+                        Actual Payments Collected:
+                        <strong id="collected_income">$0.00</strong>
+                    </p>
+
+                </div>
+
+                <!-- PROJECT INFORMATION -->
+                <div class="alert alert-info" id="project_info">
+
+                    <strong>Project Budget</strong>
+
+                    <p class="mb-0">
+                        For project budgets, you can record budget allocations
+                        and expenses separately.
+                    </p>
+
+                </div>
+
+                <!-- DESCRIPTION -->
+                <div class="form-group mb-3">
+                    <label>Description</label>
+                    {{ form.description }}
+                </div>
+
+            </div>
+
+            <div class="card-footer">
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Budget
+                </button>
+
+                <a href="{% url 'financial_dashboard' %}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- COURSE FINANCIAL DATA FROM DJANGO -->
+{{ course_financial_data|json_script:"course-financial-data" }}
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const budgetType = document.getElementById('id_budget_type');
+    const courseSelect = document.getElementById('id_course');
+
+    const courseField = document.getElementById('course_field');
+    const courseInfo = document.getElementById('course_info');
+    const projectInfo = document.getElementById('project_info');
+
+    const courseData = JSON.parse(
+        document.getElementById('course-financial-data').textContent
+    );
+
+    function updateBudgetType() {
+
+        const isCourse = budgetType.value === 'course';
+
+        courseField.style.display = isCourse ? 'block' : 'none';
+        projectInfo.style.display = isCourse ? 'none' : 'block';
+
+        updateCourseInfo();
+    }
+
+    function updateCourseInfo() {
+
+        const selectedCourse = courseSelect.value;
+        const info = courseData[selectedCourse];
+
+        if (budgetType.value === 'course' && info) {
+
+            document.getElementById('expected_income').textContent =
+                '$' + Number(info.expected).toFixed(2);
+
+            document.getElementById('collected_income').textContent =
+                '$' + Number(info.collected).toFixed(2);
+
+            courseInfo.style.display = 'block';
+
+        } else {
+
+            courseInfo.style.display = 'none';
+
+        }
+    }
+
+    budgetType.addEventListener('change', updateBudgetType);
+    courseSelect.addEventListener('change', updateCourseInfo);
+
+    updateBudgetType();
+
+});
+
+</script>
+
+{% endblock %}

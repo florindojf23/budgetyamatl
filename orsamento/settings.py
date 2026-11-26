@@ -28,6 +28,8 @@ SECRET_KEY = "django-insecure-*usnh4b5u6-s6@xi^e5x5_ynj_ym$7#h9a4p&(+q3f4xd97y1q
 # ALLOWED_HOSTS = ['budget.yamatl.com']
 
 DEBUG = os.environ.get('DJANGO_DEBUG') == '1'
+
+# DEBUG = True
 ALLOWED_HOSTS = ['budget.yamatl.com', 'localhost', '127.0.0.1']
 CSRF_TRUSTED_ORIGINS = ['https://budget.yamatl.com']
 
@@ -43,6 +45,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.humanize",
     'crispy_forms',
     'crispy_bootstrap4',
     "main",
@@ -51,6 +54,8 @@ INSTALLED_APPS = [
     "documents",
     "budget",
     "courses",
+    "finance",
+
 
 ]
 
@@ -153,7 +158,13 @@ CRISPY_TEMPLATE_PACK = 'bootstrap4'
 # MEDIA_ROOT = BASE_DIR / 'media'
 
 STATIC_URL = '/static/'
+
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
