@@ -39,9 +39,7 @@ def get_course_financial_data():
 
 @login_required
 def financial_dashboard(request):
-    budgets = Budget.objects.select_related('course').prefetch_related(
-        'allocations', 'expenses'
-    ).all().order_by('-created_at')
+    budgets = Budget.objects.select_related('course').prefetch_related('allocations', 'expenses').all().order_by('-created_at')
 
     total_allocations = sum((b.total_allocations for b in budgets), Decimal('0.00'))
     total_course_income = sum((b.course_income for b in budgets), Decimal('0.00'))
@@ -58,6 +56,37 @@ def financial_dashboard(request):
         'total_balance': total_balance,
     }
     return render(request, 'finance/dashboard.html', context)
+
+# @login_required
+# def financial_dashboard(request):
+#     budgets = Budget.objects.all()
+
+#     total_allocations = sum(
+#         (budget.total_allocations for budget in budgets),
+#         Decimal('0.00')
+#     )
+
+#     total_funds = sum(
+#         (budget.total_funds for budget in budgets),
+#         Decimal('0.00')
+#     )
+
+#     total_expenses = sum(
+#         (budget.total_expenses for budget in budgets),
+#         Decimal('0.00')
+#     )
+
+#     total_balance = total_funds - total_expenses
+
+#     context = {
+#         'budgets': budgets,
+#         'total_allocations': total_allocations,
+#         'total_funds': total_funds,
+#         'total_expenses': total_expenses,
+#         'total_balance': total_balance,
+#     }
+
+#     return render(request, 'finance/dashboard.html', context)
 
 
 @login_required

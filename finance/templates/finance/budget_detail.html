@@ -1,5 +1,43 @@
+
 {% extends 'main/base.html' %}
 {% load humanize %}
+
+{% block headStyle %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+
+<style>
+    #expense-table {
+        width: 100% !important;
+    }
+
+    #expense-table th,
+    #expense-table td {
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .dataTables_wrapper .dataTables_filter input {
+        margin-left: 8px;
+        padding: 5px;
+    }
+
+    .dataTables_wrapper .dataTables_length select {
+        padding: 5px;
+        margin: 0 5px;
+    }
+
+    .dt-buttons {
+        margin-bottom: 12px;
+    }
+
+    .dt-button {
+        margin-right: 5px !important;
+    }
+</style>
+{% endblock headStyle %}
+
+
 {% block content %}
 
 <div class="container-fluid">
@@ -18,9 +56,9 @@
                 <i class="fas fa-edit"></i> Edit Budget
             </a>
 
-            <a href="{% url 'budget_delete' budget.id %}" class="btn btn-danger">
+            <!-- <a href="{% url 'budget_delete' budget.id %}" class="btn btn-danger">
                 <i class="fas fa-trash"></i> Delete Budget
-            </a>
+            </a> -->
 
             <a href="{% url 'financial_dashboard' %}" class="btn btn-secondary">
                 <i class="fas fa-arrow-left"></i> Back
@@ -32,29 +70,31 @@
     <!-- FINANCIAL SUMMARY -->
     <div class="row mb-4">
 
-        <div class="col-md-3 mb-3">
+        <!-- <div class="col-md-3 mb-3">
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h6>Allocations</h6>
                     <h4>${{ total_allocations|floatformat:2|intcomma }}</h4>
                 </div>
             </div>
-        </div>
+        </div> -->
 
-        <div class="col-md-3 mb-3">
+        <!-- <div class="col-md-3 mb-3">
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h6>Course Income</h6>
                     <h4>${{ total_course_income|floatformat:2|intcomma }}</h4>
                 </div>
             </div>
-        </div>
+        </div> -->
 
         <div class="col-md-3 mb-3">
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h6>Total Expenses</h6>
-                    <h4 class="text-danger">${{ budget.total_expenses|floatformat:2|intcomma }}</h4>
+                    <h4 class="text-danger">
+                        ${{ budget.total_expenses|floatformat:2|intcomma }}
+                    </h4>
                 </div>
             </div>
         </div>
@@ -63,7 +103,9 @@
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h6>Remaining Balance</h6>
-                    <h4 class="text-success">${{ budget.balance|floatformat:2|intcomma }}</h4>
+                    <h4 class="text-success">
+                        ${{ budget.balance|floatformat:2|intcomma }}
+                    </h4>
                 </div>
             </div>
         </div>
@@ -98,7 +140,7 @@
                         <td>{{ forloop.counter }}</td>
                         <td>{{ allocation.description }}</td>
                         <td>{{ allocation.allocation_date|date:"d/m/Y" }}</td>
-                        <td>${{ allocation.amount|floatformat:2 }}</td>
+                        <td>${{ allocation.amount|floatformat:2|intcomma }}</td>
                         <td>
                             {% if allocation.document %}
                                 <a href="{{ allocation.document.url }}" target="_blank">
@@ -141,7 +183,8 @@
 
         <div class="card-body table-responsive">
 
-            <table class="table table-bordered table-hover">
+            <table id="expense-table"
+                   class="table table-bordered table-hover table-striped align-middle w-100">
 
                 <thead class="table-light">
                     <tr>
@@ -165,19 +208,27 @@
 
                         <td>{{ expense.item }}</td>
 
-                        <td>{{ expense.quantity }}</td>
-
-                        <td>${{ expense.unit_price|floatformat:2|intcomma }}</td>
+                        <!-- <td>{{ expense.quantity }}</td> -->
+                        <td>{{ expense.quantity|floatformat:"-2" }}</td>
 
                         <td>
-                            <strong>${{ expense.total_amount|floatformat:2|intcomma }}</strong>
+                            ${{ expense.unit_price|floatformat:2|intcomma }}
                         </td>
 
-                        <td>{{ expense.expense_date|date:"d/m/Y" }}</td>
+                        <td>
+                            <strong>
+                                ${{ expense.total_amount|floatformat:2|intcomma }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ expense.expense_date|date:"d/m/Y" }}
+                        </td>
 
                         <td>
                             {% if expense.document %}
-                                <a href="{{ expense.document.url }}" target="_blank">
+                                <a href="{{ expense.document.url }}"
+                                   target="_blank">
                                     <i class="fas fa-file-pdf"></i> View
                                 </a>
                             {% else %}
@@ -185,31 +236,23 @@
                             {% endif %}
                         </td>
 
-                        <td>{{ expense.observations|default:"-" }}</td>
+                        <td>
+                            {{ expense.observations|default:"-" }}
+                        </td>
 
-                        
                         <!-- ACTIONS -->
                         <td class="text-nowrap">
 
                             <a href="{% url 'expense_update' expense.id %}"
-                            class="btn btn-sm btn-warning">
+                               class="btn btn-sm btn-warning">
                                 Edit
                             </a>
 
                             <a href="{% url 'expense_delete' expense.id %}"
-                            class="btn btn-sm btn-danger">
+                               class="btn btn-sm btn-danger">
                                 Delete
                             </a>
 
-                        </td>
-
-
-                    </tr>
-
-                    {% empty %}
-                    <tr>
-                        <td colspan="9" class="text-center">
-                            No expenses found.
                         </td>
                     </tr>
                     {% endfor %}
@@ -219,7 +262,9 @@
                 <tfoot class="table-light">
                     <tr>
                         <th colspan="4" class="text-end">TOTAL EXPENSES</th>
-                        <th>${{ budget.total_expenses|floatformat:2|intcomma }}</th>
+                        <th>
+                            ${{ budget.total_expenses|floatformat:2|intcomma }}
+                        </th>
                         <th colspan="4"></th>
                     </tr>
                 </tfoot>
@@ -245,6 +290,7 @@
 
                 <div>
                     <strong>{{ document.title }}</strong>
+
                     <small class="text-muted d-block">
                         {{ document.description }}
                     </small>
@@ -270,3 +316,90 @@
 </div>
 
 {% endblock %}
+
+
+{% block scripts %}
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- DataTables -->
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+
+<!-- DataTables Buttons -->
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+
+<!-- Excel Export Dependencies -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+
+
+<script>
+    $(document).ready(function () {
+
+        // Initialize Expense DataTable
+        $('#expense-table').DataTable({
+
+            processing: true,
+
+            searching: true,
+
+            ordering: true,
+
+            paging: true,
+
+            pageLength: 10,
+
+            lengthMenu: [
+                [10, 25, 50, 100, -1],
+                [10, 25, 50, 100, "All"]
+            ],
+
+            autoWidth: false,
+
+            order: [[5, 'desc']],
+
+            dom:
+                '<"row mb-3"<"col-md-6"B><"col-md-6"f>>' +
+                'rt' +
+                '<"row mt-3"<"col-md-6"l><"col-md-6"p>>' +
+                '<"row"<"col-md-12"i>>',
+
+            language: {
+                search: "Search:",
+                lengthMenu: "Show _MENU_ entries",
+                info: "Showing _START_ to _END_ of _TOTAL_ expenses",
+                infoEmpty: "No expenses available",
+                zeroRecords: "No matching expenses found",
+                emptyTable: "No expenses found"
+            },
+
+            buttons: [
+                {
+                    extend: 'excelHtml5',
+                    text: '<i class="fas fa-file-excel"></i> Export to Excel',
+                    className: 'btn btn-success btn-sm',
+                    title: 'YamaTL Expense Details Report',
+                    filename: 'YamaTL_Expense_Report',
+                    footer: true,
+                    exportOptions: {
+                        columns: [0, 1, 2, 3, 4, 5, 6, 7]
+                    }
+                }
+            ],
+
+            columnDefs: [
+                {
+                    targets: 8,
+                    orderable: false,
+                    searchable: false
+                }
+            ]
+
+        });
+
+    });
+</script>
+
+{% endblock scripts %}
